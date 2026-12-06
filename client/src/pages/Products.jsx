@@ -55,7 +55,7 @@ function Shelf({ f, filters, tick, onPick }) {
   useEffect(() => { get("/products", { ...f, q: dq, page, limit: 24 }).then(setRes).catch(() => {}); }, [dq, page, JSON.stringify(f), tick]);
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center gap-2"><SearchBox value={q} onChange={setQ} placeholder={t("products.search")} />{filters}</div>
+      <div className="mb-5 grid min-w-0 gap-2 sm:flex sm:flex-wrap sm:items-center"><SearchBox value={q} onChange={setQ} placeholder={t("products.search")} className="w-full min-w-0 sm:w-auto" /><div className="filter-controls min-w-0">{filters}</div></div>
       {!res ? <Spinner /> : !res.rows.length ? <Empty title={t("empty")} /> : <div className="shelf space-y-8 pb-6">
         {[["phone", res.rows.filter((p) => p.kind === "phone")], ["other", res.rows.filter((p) => p.kind !== "phone")]].map(([group, rows]) => rows.length > 0 && <section key={group} aria-label={t(`products.${group}`)}>
           <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-ink"><span>{t(`products.${group}`)}</span><span className="num rounded-full bg-soft px-2 py-0.5 text-xs text-mute">{rows.length}</span></h2>

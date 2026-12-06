@@ -113,8 +113,8 @@ export function Tabs({ tabs, value, onChange }) {
   );
 }
 
-export function SearchBox({ value, onChange, placeholder, autoFocus }) {
-  return <label className="relative min-w-[200px] flex-1"><Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-mute" /><input autoFocus={autoFocus} className="field !rounded-xl ps-9" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} /></label>;
+export function SearchBox({ value, onChange, placeholder, autoFocus, className = "" }) {
+  return <label className={`relative min-w-[200px] flex-1 ${className}`}><Search size={16} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-mute" /><input autoFocus={autoFocus} className="field !rounded-xl ps-9" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} /></label>;
 }
 
 export function Pagination({ page, pages, total, onPage }) {
@@ -171,9 +171,9 @@ export function DataTable({ endpoint, params, columns, search = true, searchPlac
   return (
     <div className="card overflow-hidden">
       {(search || filters || toolbar) && (
-        <div className="no-print flex flex-wrap items-center gap-2 border-b border-line p-3">
+        <div className="no-print grid min-w-0 gap-2 border-b border-line p-3 sm:flex sm:flex-wrap sm:items-center">
           {search && <SearchBox value={q} onChange={setQ} placeholder={searchPlaceholder || t("search")} />}
-          {filters}{toolbar}
+          {filters && <div className="filter-controls min-w-0">{filters}</div>}{toolbar}
           {exportName && <ExportMenu name={exportName} cols={exportCols} getRows={() => fetchAll(endpoint, { ...params, q: dq, sort })} />}
         </div>
       )}
