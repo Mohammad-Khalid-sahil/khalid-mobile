@@ -43,7 +43,7 @@ function PurchaseForm({ onClose, onDone }) {
   const lineTotal = (i) => Math.max(0, (Number(i.unitPrice) || 0) * qtyOf(i) - (Number(i.discount) || 0));
   const sub = useMemo(() => items.reduce((a, i) => a + lineTotal(i), 0), [items]);
   const total = Math.max(0, sub - (Number(discount) || 0)); const paidNum = payType === "cash" ? total : payType === "credit" ? 0 : Number(paid) || 0; const due = total - paidNum;
-  const unitsOk = items.every((i) => i.product.kind !== "phone" || (i.units.length > 0 && i.units.every((u) => u.imei1.trim() || u.serial.trim())));
+  const unitsOk = items.every((i) => i.product.kind !== "phone" || i.units.length > 0);
   const partyOk = supplier || (buyback && seller.name.trim() && payType === "cash");
   const ok = items.length > 0 && items.every((i) => qtyOf(i) > 0 && i.unitPrice !== "") && unitsOk && partyOk && (payType !== "partial" || (paidNum > 0 && paidNum < total));
   const doPaste = () => { const rows = paste.text.split(/\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const [a, b] = l.split(/[\s,;\t]+/); return { imei1: a || "", imei2: b || "", serial: "" }; }); upd(paste.key, { units: [...items.find((i) => i.key === paste.key).units.filter((u) => u.imei1 || u.serial), ...rows] }); setPaste(null); };
@@ -51,7 +51,7 @@ function PurchaseForm({ onClose, onDone }) {
     setBusy(true);
     try {
       await post("/purchases", { supplierId: supplier?._id, sellerName: buyback ? seller.name : "", sellerPhone: buyback ? seller.phone : "", billNo, date: date || undefined, note, discount: Number(discount) || undefined, payType, paid: payType === "partial" ? paidNum : undefined, method, accountId: accountId || undefined, allowDuplicateImei: allowDup,
-        items: items.map((i) => ({ productId: i.product._id, qty: qtyOf(i), unitPrice: Number(i.unitPrice), discount: Number(i.discount) || 0, units: i.units })) });
+        items: items.map((i) => ({ productId: i.product._id, qty: qtyOf(i), unitPrice: Number(i.unitPrice), discount: Number(i.discount) || 0, units: i.units.map((u) => u.imei1.trim() || u.serial.trim() ? u : { ...u, serial: `GEN-${crypto.randomUUID()}` }) })) });
       toast.ok(t("saved")); onDone();
     } catch (e) { toast.err(e); setBusy(false); }
   };
@@ -71,6 +71,7 @@ function PurchaseForm({ onClose, onDone }) {
                 <Field label={t("discount")}><Input type="number" min="0" className="num" value={i.discount} onChange={(e) => upd(i.key, { discount: e.target.value })} /></Field>
               </div>
               {i.product.kind === "phone" && <div className="mt-3 grid gap-2">
+                <p className="text-xs leading-5 text-mute">{t("purchase.internalIdHint")}</p>
                 {i.units.map((u, k) => <div key={k} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
                   {["imei1", "imei2", "serial"].map((f) => <Input key={f} dir="ltr" className="num !py-2 text-sm" placeholder={f === "imei1" ? "IMEI" : f === "imei2" ? "IMEI 2" : t("serial")} value={u[f]} onChange={(e) => upd(i.key, { units: i.units.map((x, j) => (j === k ? { ...x, [f]: e.target.value } : x)) })} />)}
                   <IconBtn icon={Trash2} label={t("delete")} onClick={() => upd(i.key, { units: i.units.filter((_, j) => j !== k) })} /></div>)}
