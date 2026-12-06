@@ -112,20 +112,20 @@ function Detail({ id, onClose, onEdit, onChanged }) {
   if (!p) return <Modal title="…" onClose={onClose}><Spinner /></Modal>;
   return (
     <Modal size="lg" title={p.name} onClose={onClose} footer={can("products.edit") && <Btn icon={Pencil} onClick={() => onEdit(p)}>{t("edit")}</Btn>}>
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl bg-soft p-3"><div className="text-xs text-mute">{t("sellPrice")}</div><div className="num font-extrabold">{fmt.money(p.sell)}</div></div>
-        {p.buy !== undefined && <div className="rounded-xl bg-soft p-3"><div className="text-xs text-mute">{p.kind === "item" ? t("buy.avg") : t("buyPrice")}</div><div className="num font-extrabold">{p.buy ? fmt.money(p.buy) : "—"}</div></div>}
-        <div className="rounded-xl bg-soft p-3"><div className="text-xs text-mute">{t("stock")}</div><div className="num font-extrabold">{p.kind === "service" ? "∞" : fmt.num(p.qty)}</div></div>
-        <div className="rounded-xl bg-soft p-3"><div className="text-xs text-mute">{t("warranty")}</div><div className="num font-extrabold">{p.warrantyMonths ? `${fmt.num(p.warrantyMonths)} ${t("months")}` : t("none")}</div></div>
+      <div className="mb-5 grid min-w-0 grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="min-w-0 rounded-xl bg-soft p-3"><div className="text-xs text-mute">{t("sellPrice")}</div><div className="num break-words font-extrabold">{fmt.money(p.sell)}</div></div>
+        {p.buy !== undefined && <div className="min-w-0 rounded-xl bg-soft p-3"><div className="text-xs text-mute">{p.kind === "item" ? t("buy.avg") : t("buyPrice")}</div><div className="num break-words font-extrabold">{p.buy ? fmt.money(p.buy) : "—"}</div></div>}
+        <div className="min-w-0 rounded-xl bg-soft p-3"><div className="text-xs text-mute">{t("stock")}</div><div className="num break-words font-extrabold">{p.kind === "service" ? "∞" : fmt.num(p.qty)}</div></div>
+        <div className="min-w-0 rounded-xl bg-soft p-3"><div className="text-xs text-mute">{t("warranty")}</div><div className="num break-words font-extrabold">{p.warrantyMonths ? `${fmt.num(p.warrantyMonths)} ${t("months")}` : t("none")}</div></div>
       </div>
       {p.kind === "phone" && <>
         <div className="mb-3 flex flex-wrap items-center gap-2">{Object.entries(p.unitCounts || {}).map(([k, n]) => <Badge key={k} tone={k === "available" ? "ok" : k === "sold" ? "neutral" : "warn"}>{t(`unit.${k}`)}: {fmt.num(n)}</Badge>)}{can("products.edit") && <Btn size="sm" variant="soft" icon={Plus} className="ms-auto" onClick={() => setAdd(true)}>{t("unit.addOpening")}</Btn>}</div>
-        <DataTable endpoint="/units" params={{ product: id }} pageSize={10} refreshKey={tab} searchPlaceholder={t("unit.search")} columns={[
+        <div className="w-full min-w-0"><DataTable endpoint="/units" params={{ product: id }} pageSize={10} refreshKey={tab} searchPlaceholder={t("unit.search")} columns={[
           { key: "imei1", label: "IMEI", render: (u) => <span className="num ltr font-bold">{u.imei1 || "—"}</span> }, { key: "imei2", label: "IMEI 2", render: (u) => <span className="num ltr text-mute">{u.imei2 || "—"}</span> },
           { key: "serial", label: t("serial"), render: (u) => <span className="num ltr text-mute">{u.serial || "—"}</span> }, { key: "color", label: t("color") },
           { key: "status", label: t("status"), render: (u) => <Badge tone={u.status === "available" ? "ok" : u.status === "sold" ? "neutral" : "warn"}>{t(`unit.${u.status}`)}</Badge> },
           ...(p.buy !== undefined ? [{ key: "buyPrice", label: t("buyPrice"), align: "end", render: (u) => <span className="num">{fmt.num(u.buyPrice)}</span> }] : []),
-          { key: "f", label: "", render: (u) => u.flagged && <Badge tone="bad">{t("unit.flagged")}</Badge> }]} />
+          { key: "f", label: "", render: (u) => u.flagged && <Badge tone="bad">{t("unit.flagged")}</Badge> }]} /></div>
       </>}
       {p.description && <p className="mt-4 text-sm text-mute">{p.description}</p>}
       {add && <OpeningUnit product={p} onClose={() => setAdd(false)} onDone={() => { setAdd(false); reload(); setTab(Math.random()); onChanged(); }} />}

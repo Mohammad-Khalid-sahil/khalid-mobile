@@ -96,9 +96,9 @@ export function Modal({ title, onClose, children, size = "md", footer }) {
   const w = { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl", xl: "max-w-6xl" }[size];
   return (
     <div className="no-print fixed inset-0 z-50 grid place-items-center bg-[#02040d]/70 p-3 backdrop-blur-md sm:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={`pop card flex max-h-[92vh] w-full flex-col ${w}`}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={`pop card flex max-h-[92vh] w-full min-w-0 flex-col ${w}`}>
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6"><h2 className="text-lg font-extrabold">{title}</h2><IconBtn icon={X} label="close" onClick={onClose} /></div>
-        <div className="scroll-thin overflow-y-auto p-5 sm:p-6">{children}</div>
+        <div className="scroll-thin w-full min-w-0 overflow-x-hidden overflow-y-auto p-4 sm:p-6">{children}</div>
         {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-4 sm:px-6">{footer}</div>}
       </div>
     </div>
