@@ -7,6 +7,10 @@ export const LANGS = [
 
 const R = [
   // ── general
+  ["unit.stockEntryHint", "Add stock by quantity or enter identifiers. You do not need a scanner.", "موجودی را با تعداد ثبت کنید یا شناسه‌ها را وارد یا اسکن کنید؛ اسکنر لازم نیست.", "ذخیره د شمېر له مخې ثبت یا پېژندشمېرې دننه/سکین کړئ؛ سکینر ته اړتیا نشته."],
+  ["unit.quantityMode", "Quantity only", "فقط تعداد", "یوازې شمېر"], ["unit.identifierMode", "IMEI / serial", "IMEI / سریال", "IMEI / سریال"],
+  ["unit.quantityModeHint", "A unique internal code is created for every phone. The real IMEI is not recorded. Choose this only if you are comfortable selling and tracking each phone by its internal code.", "برای هر موبایل یک کد داخلی یکتا ساخته می‌شود و IMEI واقعی ثبت نمی‌شود. این روش را وقتی انتخاب کنید که پیگیری و فروش موبایل با کد داخلی برایتان مناسب باشد.", "د هر موبایل لپاره یو ځانګړی داخلي کوډ جوړېږي، اصلي IMEI نه ثبتېږي. دا لاره هغه وخت وټاکئ چې د داخلي کوډ له مخې پلور او تعقیب درته مناسب وي."],
+  ["unit.bulkPaste", "Paste identifiers", "فهرست شناسه‌ها را وارد کنید", "د پېژندشمېرو لړلیک ولګوئ"], ["unit.bulkPasteHint", "One IMEI or serial per line. You can paste a column from Excel.", "در هر خط یک IMEI یا سریال بگذارید؛ می‌توانید یک ستون Excel را بچسبانید.", "په هره کرښه کې یو IMEI یا سریال ولیکئ؛ د Excel یو ستون هم لګولای شئ."],
   ["app.tag", "Store management", "مدیریت فروشگاه", "د پلورنځي مدیریت"],
   ["save", "Save", "ذخیره", "خوندي کړه"], ["saved", "Saved", "ذخیره شد", "خوندي شو"], ["cancel", "Cancel", "لغو", "لغوه"], ["confirm", "Confirm", "تأیید", "تایید"], ["close", "Close", "بستن", "تړل"],
   ["delete", "Delete", "حذف", "ړنګول"], ["deleted", "Deleted", "حذف شد", "ړنګ شو"], ["edit", "Edit", "ویرایش", "سمون"], ["add", "Add", "افزودن", "زیاتول"], ["new", "New", "جدید", "نوی"],
