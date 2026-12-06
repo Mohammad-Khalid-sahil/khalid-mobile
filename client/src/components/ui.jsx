@@ -177,8 +177,8 @@ export function DataTable({ endpoint, params, columns, search = true, searchPlac
           {exportName && <ExportMenu name={exportName} cols={exportCols} getRows={() => fetchAll(endpoint, { ...params, q: dq, sort })} />}
         </div>
       )}
-      <div className="scroll-thin max-h-[65vh] overflow-auto">
-        <table className="w-full min-w-[640px] text-[13.5px]">
+      <div className="table-scroll scroll-thin max-h-[65vh] w-full min-w-0 overflow-auto">
+        <table className="w-max min-w-[640px] text-[13.5px]">
           <thead className="sticky top-0 z-10"><tr className="border-b border-line bg-[color-mix(in_srgb,var(--soft)_70%,transparent)] text-[11.5px] uppercase tracking-wide text-mute rtl:normal-case rtl:tracking-normal">
             {columns.map((c, i) => (
               <th key={i} className={`px-4 py-3 font-bold ${c.align === "end" ? "text-end" : "text-start"} ${c.cls || ""}`}>
@@ -209,7 +209,7 @@ export function SimpleTable({ cols, rows, footer, rowKey, pageSize = 25 }) {
   const pages = Math.max(1, Math.ceil(rows.length / pageSize)); const currentPage = Math.min(page, pages);
   const visibleRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   return (
-    <><div className="scroll-thin max-h-[65vh] overflow-auto"><table className="w-full min-w-[560px] text-sm">
+    <><div className="table-scroll scroll-thin max-h-[65vh] w-full min-w-0 overflow-auto"><table className="w-max min-w-[560px] text-sm">
       <thead className="sticky top-0 z-10"><tr className="border-b border-line bg-[color-mix(in_srgb,var(--soft)_70%,transparent)] text-[11.5px] uppercase tracking-wide text-mute rtl:normal-case rtl:tracking-normal">{cols.map((c, i) => <th key={i} className={`bg-card px-4 py-3 font-bold ${c.align === "end" ? "text-end" : "text-start"}`}>{c.label}</th>)}</tr></thead>
       <tbody>{visibleRows.map((r, ri) => <tr key={rowKey ? rowKey(r) : ri} className="row-hover border-t border-line first:border-t-0">{cols.map((c, i) => <td key={i} className={`px-4 py-2.5 ${c.align === "end" ? "num text-end" : ""}`}>{c.render ? c.render(r) : r[c.key]}</td>)}</tr>)}</tbody>
       {footer && <tfoot><tr className="border-t border-line bg-soft font-extrabold">{footer.map((f, i) => <td key={i} className={`px-4 py-3 ${cols[i]?.align === "end" ? "num text-end" : ""}`}>{f}</td>)}</tr></tfoot>}

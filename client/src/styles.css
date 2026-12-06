@@ -33,6 +33,9 @@
   --color-side: var(--side); --color-side-ink: var(--side-ink);
 }
 html, body, #root { height: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; }
+body { overflow-x: hidden; }
 /* Typography: Manrope (Latin) + Vazirmatn (Dari/Pashto), compact UI sizes, bold titles over muted subtitles */
 body { background-color: var(--bg); color: var(--ink); font-family: "Manrope Variable", "Vazirmatn", system-ui, sans-serif; font-size: 14px; letter-spacing: -.005em; -webkit-font-smoothing: antialiased; }
 [dir="rtl"] body, [dir="rtl"] input, [dir="rtl"] select, [dir="rtl"] textarea, [dir="rtl"] button { font-family: "Vazirmatn", system-ui, sans-serif; letter-spacing: 0; }
@@ -101,6 +104,7 @@ select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { .sheen, .pop { animation: none } }
 .scroll-thin { scrollbar-width: thin; }
+.table-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior-inline: contain; touch-action: pan-x pan-y; scrollbar-gutter: stable; }
 
 /* Printing: only #print-area is output; paper width from data-paper */
 @media print {

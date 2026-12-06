@@ -100,7 +100,7 @@ export default function Layout() {
             </div>
           </div>
         </header>
-        <main className="scroll-thin min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-[1400px] p-4 pb-24 sm:px-8 sm:py-6 sm:pb-24"><Outlet /><div className="page-bottom-line mt-10" aria-hidden="true" /></div></main>
+        <main className="scroll-thin min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto"><div className="mx-auto w-full min-w-0 max-w-[1400px] p-4 pb-24 sm:px-8 sm:py-6 sm:pb-24"><Outlet /><div className="page-bottom-line mt-10" aria-hidden="true" /></div></main>
       </div>
     </div>
   );
