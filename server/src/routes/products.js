@@ -71,10 +71,10 @@ r.post("/", need("products.edit"), ah(async (req, res) => {
   const openingQty = d.kind === "phone" ? normalizedUnits.length : d.kind === "service" ? 0 : requestedQty;
   const p = await Product.create({ ...d, qty: 0 });
   if (d.kind === "phone") {
-    for (const u of normalizedUnits) {
-      const doc = await Unit.create({ ...u, product: p._id, status: "available", purchasedAt: new Date(), flagged: dup.flagged.has(u.imei1) || dup.flagged.has(u.imei2) });
-      await logMove({ product: p._id, unit: doc._id, type: "opening", qty: 1, reason: "Opening stock", user: req.user._id });
-    }
+    const purchasedAt = new Date();
+    const units = normalizedUnits.map((u) => ({ ...u, product: p._id, status: "available", purchasedAt, flagged: dup.flagged.has(u.imei1) || dup.flagged.has(u.imei2) }));
+    const docs = units.length ? await Unit.insertMany(units) : [];
+    if (docs.length) await StockMovement.insertMany(docs.map((doc) => ({ product: p._id, unit: doc._id, type: "opening", qty: 1, reason: "Opening stock", user: req.user._id })));
     if (openingQty) await Product.updateOne({ _id: p._id }, { $set: { qty: openingQty } });
   } else if (openingQty > 0) {
     await Product.updateOne({ _id: p._id }, { $set: { qty: openingQty } });
