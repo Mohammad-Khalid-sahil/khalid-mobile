@@ -7,7 +7,7 @@ import { ah, bad, notFound, paginate, rx, isId, audit } from "./util.js";
  * - `fields` whitelists writable properties (mass-assignment safe)
  * - DELETE removes only records that were never used; otherwise it deactivates them so history is kept.
  */
-export function crud(Model, { read, write, fields, search = [], filters = [], sortable = [], defaultSort = "-createdAt", populate, used, module, extra } = {}) {
+export function crud(Model, { read, write, fields, search = [], filters = [], sortable = [], defaultSort = "-createdAt", populate, used, module, extra, normalize = (data) => data } = {}) {
   const r = Router();
   const pick = (body) => Object.fromEntries(fields.filter((k) => body[k] !== undefined).map((k) => [k, body[k]]));
 
@@ -28,7 +28,7 @@ export function crud(Model, { read, write, fields, search = [], filters = [], so
   }));
 
   r.post("/", need(...write), ah(async (req, res) => {
-    const d = await Model.create(pick(req.body));
+    const d = await Model.create(normalize(pick(req.body)));
     await audit(req.user, "create", module || Model.modelName, d);
     res.status(201).json(d);
   }));
@@ -36,7 +36,7 @@ export function crud(Model, { read, write, fields, search = [], filters = [], so
   r.put("/:id", need(...write), ah(async (req, res) => {
     if (!isId(req.params.id)) throw notFound();
     const d = await Model.findById(req.params.id); if (!d) throw notFound();
-    const before = d.toObject(); Object.assign(d, pick(req.body)); await d.save();
+    const before = d.toObject(); Object.assign(d, normalize(pick(req.body))); await d.save();
     await audit(req.user, "update", module || Model.modelName, d, { before, after: d.toObject() });
     res.json(d);
   }));

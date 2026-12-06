@@ -154,7 +154,7 @@ test("accounts: transfer is not income/expense, overdraft blocked, shifts", asyn
 test("expenses, employees, salaries (no double payment)", async () => {
   const e = await ok("POST", "/expenses", { title: "Shop rent", category: "کرایه دکان", amount: 5000 });
   const expSummary = await ok("GET", "/expenses?from=2000-01-01&to=2100-01-01&status=active&limit=1"); assert.equal(expSummary.byCategory["کرایه دکان"], 5000);
-  const emp = await ok("POST", "/employees", { name: "Wahid", salary: 10000 });
+  const emp = await ok("POST", "/employees", { name: "Wahid", salary: 10000, user: "" });
   await ok("POST", "/salaries", { employeeId: emp._id, kind: "advance", amount: 2000 });
   await ok("POST", "/salaries", { employeeId: emp._id, kind: "salary", amount: 7000, deduction: 2000, period: "2026-10" });
   await fail("SALARY_EXCEEDED", "POST", "/salaries", { employeeId: emp._id, kind: "salary", amount: 1500, period: "2026-10" });

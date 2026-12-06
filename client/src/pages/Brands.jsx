@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Pencil, Plus, Tags, Trash2 } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useApp } from "../lib/app";
+import { chartColor } from "../lib/chartColors";
 import { del, post, put } from "../lib/api";
 import { Btn, Empty, Field, Input, Modal, PageHead, Spinner, brandColors, useFetch } from "../components/ui";
 
@@ -50,7 +51,7 @@ export default function Brands() {
       <PageHead icon={Tags} title={t("nav.brands")} sub={t("brands.sub")} actions={canEdit && <Btn variant="accent" icon={Plus} onClick={() => setEdit({ name: "", active: true })}>{t("brand.add")}</Btn>} />
       {list.loading && !list.data ? <Spinner /> : !rows.length ? <div className="card"><Empty icon={Tags} title={t("empty")} action={canEdit && <Btn variant="accent" icon={Plus} onClick={() => setEdit({ name: "", active: true })}>{t("brand.add")}</Btn>} /></div> : (
         <>
-        {sorted.some((b) => (st[b._id]?.revenue || 0) > 0) && <section className="card mb-5 overflow-hidden"><h2 className="border-b border-line px-5 py-3.5 font-extrabold">{t("brand.salesChart")}</h2><div className="h-[270px] p-4" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={sorted.filter((b) => (st[b._id]?.revenue || 0) > 0).slice(0, 8).reverse().map((b) => ({ name: b.name, revenue: st[b._id]?.revenue || 0 }))} layout="vertical" margin={{ top: 4, right: 12, left: 8, bottom: 4 }}><CartesianGrid horizontal={false} stroke="var(--line)" /><XAxis type="number" tickLine={false} axisLine={false} tick={{ fill: "var(--mute)", fontSize: 11 }} tickFormatter={(v) => fmt.num(v)} /><YAxis type="category" dataKey="name" width={100} tickLine={false} axisLine={false} tick={{ fill: "var(--mute)", fontSize: 11 }} /><Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 12, color: "var(--ink)" }} formatter={(v) => fmt.money(v)} /><Bar dataKey="revenue" fill="var(--chart-start)" radius={[0, 8, 8, 0]} maxBarSize={24} /></BarChart></ResponsiveContainer></div></section>}
+        {sorted.some((b) => (st[b._id]?.revenue || 0) > 0) && <section className="card mb-5 overflow-hidden"><h2 className="border-b border-line px-5 py-3.5 font-extrabold">{t("brand.salesChart")}</h2><div className="h-[270px] p-4" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={sorted.filter((b) => (st[b._id]?.revenue || 0) > 0).slice(0, 8).reverse().map((b) => ({ name: b.name, revenue: st[b._id]?.revenue || 0 }))} layout="vertical" margin={{ top: 4, right: 12, left: 8, bottom: 4 }}><CartesianGrid horizontal={false} stroke="var(--line)" /><XAxis type="number" tickLine={false} axisLine={false} tick={{ fill: "var(--mute)", fontSize: 11 }} tickFormatter={(v) => fmt.num(v)} /><YAxis type="category" dataKey="name" width={100} tickLine={false} axisLine={false} tick={{ fill: "var(--mute)", fontSize: 11 }} /><Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 12, color: "var(--ink)" }} formatter={(v) => fmt.money(v)} /><Bar dataKey="revenue" radius={[0, 8, 8, 0]} maxBarSize={24}>{sorted.filter((b) => (st[b._id]?.revenue || 0) > 0).slice(0, 8).reverse().map((b, i) => <Cell key={b._id} fill={chartColor(i)} />)}</Bar></BarChart></ResponsiveContainer></div></section>}
         <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(250px,1fr))]">
           {sorted.map((b) => <BrandCard key={b._id} b={b} s={st[b._id] || zero} max={max} canEdit={canEdit} onEdit={() => setEdit(b)} onDelete={() => remove(b)} />)}
         </div>

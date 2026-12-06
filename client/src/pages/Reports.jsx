@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BarChart3, Info } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useApp } from "../lib/app";
+import { CHART_COLORS, chartColor } from "../lib/chartColors";
 import { Badge, Empty, ExportMenu, Select, SimpleTable, Spinner, Stat, Tabs, PageHead, useFetch } from "../components/ui";
 import RangePicker from "../components/RangePicker";
 import { preset } from "../lib/dates";
@@ -24,7 +25,6 @@ export default function Reports() {
 
 const Card = ({ title, actions, children }) => <section className="card overflow-hidden">{(title || actions) && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5"><h2 className="font-extrabold">{title}</h2>{actions}</div>}{children}</section>;
 const useRep = (path, r, extra = {}) => useFetch(path, { from: r.from, to: r.to, ...extra }, []);
-const CHART_COLORS = ["var(--chart-start)", "var(--pri)", "var(--ok)", "var(--warn)", "var(--blue)", "var(--bad)"];
 const chartTip = { background: "var(--card)", border: "1px solid var(--line)", borderRadius: 12, color: "var(--ink)", fontSize: 12 };
 const chartAxis = { fill: "var(--mute)", fontSize: 11 };
 
@@ -33,7 +33,7 @@ function RankChart({ title, rows, nameKey = "name", valueKey = "value", fmt }) {
   const data = rows.slice(0, 8).slice().reverse();
   if (!data.length) return <Card title={title}><div className="grid h-48 place-items-center"><Empty title={t("empty")} /></div></Card>;
   return <Card title={title}><div className="h-[260px] p-4" dir="ltr"><ResponsiveContainer width="100%" height="100%"><BarChart data={data} layout="vertical" margin={{ top: 2, right: 10, left: 8, bottom: 2 }}>
-    <CartesianGrid horizontal={false} stroke="var(--line)" /><XAxis type="number" tickLine={false} axisLine={false} tick={chartAxis} tickFormatter={(v) => fmt.num(v)} /><YAxis type="category" dataKey={nameKey} width={105} tickLine={false} axisLine={false} tick={chartAxis} /><Tooltip contentStyle={chartTip} formatter={(v) => fmt.money(v)} /><Bar dataKey={valueKey} fill="var(--chart-start)" radius={[0, 7, 7, 0]} maxBarSize={22} />
+    <CartesianGrid horizontal={false} stroke="var(--line)" /><XAxis type="number" tickLine={false} axisLine={false} tick={chartAxis} tickFormatter={(v) => fmt.num(v)} /><YAxis type="category" dataKey={nameKey} width={105} tickLine={false} axisLine={false} tick={chartAxis} /><Tooltip contentStyle={chartTip} formatter={(v) => fmt.money(v)} /><Bar dataKey={valueKey} radius={[0, 7, 7, 0]} maxBarSize={22}>{data.map((item, i) => <Cell key={item[nameKey]} fill={chartColor(i)} />)}</Bar>
   </BarChart></ResponsiveContainer></div></Card>;
 }
 
@@ -46,7 +46,7 @@ function SalesRep({ r }) {
   const chartRows = d.rows.slice().reverse();
   return (<>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><Stat label={t("rep.net")} value={fmt.money(d.totals.net)} /><Stat label={t("rep.count")} value={fmt.num(d.totals.count)} tone="acc" />{p && <Stat tone="ok" label={t("rep.profit")} value={fmt.money(d.totals.profit)} sub={d.totals.unknownCost ? `${fmt.num(d.totals.unknownCost)} ${t("dash.nocost")}` : undefined} />}<Stat label={t("discount")} value={fmt.money(d.totals.discount)} tone="warn" /></div>
-    <Card title={t("rep.salesTrend")}>{chartRows.length ? <div className="h-[280px] p-4" dir="ltr"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartRows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}><defs><linearGradient id="reportSalesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-start)" stopOpacity={.32} /><stop offset="95%" stopColor="var(--chart-start)" stopOpacity={0} /></linearGradient></defs><CartesianGrid vertical={false} stroke="var(--line)" /><XAxis dataKey="key" tickLine={false} axisLine={false} tick={chartAxis} interval="preserveStartEnd" minTickGap={24} /><YAxis tickLine={false} axisLine={false} tick={chartAxis} width={64} tickFormatter={(v) => fmt.num(v)} /><Tooltip contentStyle={chartTip} formatter={(v, name) => [fmt.money(v), name === "net" ? t("rep.net") : t("rep.gross")]} /><Area type="monotone" dataKey="net" stroke="var(--chart-start)" strokeWidth={3} fill="url(#reportSalesFill)" /><Line type="monotone" dataKey="total" stroke="var(--pri)" strokeWidth={2} dot={false} /></AreaChart></ResponsiveContainer></div> : <div className="grid h-48 place-items-center"><Empty title={t("empty")} /></div>}</Card>
+    <Card title={t("rep.salesTrend")}>{chartRows.length ? <div className="h-[280px] p-4" dir="ltr"><ResponsiveContainer width="100%" height="100%"><AreaChart data={chartRows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}><defs><linearGradient id="reportSalesFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={CHART_COLORS[0]} stopOpacity={.32} /><stop offset="95%" stopColor={CHART_COLORS[0]} stopOpacity={0} /></linearGradient></defs><CartesianGrid vertical={false} stroke="var(--line)" /><XAxis dataKey="key" tickLine={false} axisLine={false} tick={chartAxis} interval="preserveStartEnd" minTickGap={24} /><YAxis tickLine={false} axisLine={false} tick={chartAxis} width={64} tickFormatter={(v) => fmt.num(v)} /><Tooltip contentStyle={chartTip} formatter={(v, name) => [fmt.money(v), name === "net" ? t("rep.net") : t("rep.gross")]} /><Area type="monotone" dataKey="net" stroke={CHART_COLORS[0]} strokeWidth={3} fill="url(#reportSalesFill)" /><Line type="monotone" dataKey="total" stroke={CHART_COLORS[1]} strokeWidth={2} dot={false} /></AreaChart></ResponsiveContainer></div> : <div className="grid h-48 place-items-center"><Empty title={t("empty")} /></div>}</Card>
     <Card title={t("rep.sales")} actions={<div className="no-print flex items-center gap-2"><Select className="!w-auto" value={group} onChange={(e) => setGroup(e.target.value)}>{["day", "week", "month", "year"].map((g) => <option key={g} value={g}>{t(`group.${g}`)}</option>)}</Select><ExportMenu name="sales-report" cols={cols.map((c) => ({ label: c.label, key: c.key }))} getRows={async () => d.rows} /></div>}>
       <SimpleTable cols={showCols} rows={d.rows} rowKey={(x) => x.key} footer={[t("total"), fmt.num(d.totals.count), fmt.num(d.totals.gross), fmt.num(d.totals.discount), fmt.num(d.totals.total), fmt.num(d.totals.returns), fmt.num(d.totals.exchanges), fmt.num(d.totals.net), ...(p ? [fmt.num(d.totals.profit)] : []), fmt.num(d.totals.cash), fmt.num(d.totals.credit), fmt.num(d.totals.partial)]} />
     </Card>

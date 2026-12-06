@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Boxes, ClipboardCheck, ScanLine, SlidersHorizontal } from "lucide-react";
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { useApp } from "../lib/app";
+import { chartColor } from "../lib/chartColors";
 import { post } from "../lib/api";
 import { Badge, Btn, DataTable, Dt, ExportMenu, Field, Input, Modal, PageHead, Select, SimpleTable, Spinner, Stat, StockBadge, Tabs, Textarea, useFetch } from "../components/ui";
 
@@ -21,9 +22,9 @@ function Stock() {
   if (!data) return <Spinner />;
   const cost = data.totals.value !== undefined;
   const stockHealth = [
-    { name: t("stock.in"), value: data.rows.filter((x) => x.status === "in").length, color: "var(--ok)" },
-    { name: t("stock.low"), value: data.rows.filter((x) => x.status === "low").length, color: "var(--warn)" },
-    { name: t("stock.out"), value: data.rows.filter((x) => x.status === "out").length, color: "var(--bad)" },
+    { name: t("stock.in"), value: data.rows.filter((x) => x.status === "in").length },
+    { name: t("stock.low"), value: data.rows.filter((x) => x.status === "low").length },
+    { name: t("stock.out"), value: data.rows.filter((x) => x.status === "out").length },
   ].filter((x) => x.value > 0);
   const cols = [
     { label: t("product"), render: (r) => <span className="ltr font-bold">{r.name}</span> }, { label: t("brand"), render: (r) => r.brand || "—" }, { label: t("category"), render: (r) => r.category || "—" },
@@ -34,7 +35,7 @@ function Stock() {
   return (
     <>
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4"><Stat label={t("inv.units")} value={fmt.num(data.totals.units)} icon={Boxes} />{cost && <Stat tone="acc" label={t("inv.valueBuy")} value={fmt.money(data.totals.value)} />}<Stat tone="ok" label={t("inv.valueRetail")} value={fmt.money(data.totals.retail)} /><Stat tone={data.totals.defective || data.flaggedImei ? "bad" : "pri"} label={t("inv.defective")} value={fmt.num(data.totals.defective)} sub={data.flaggedImei ? `${fmt.num(data.flaggedImei)} ${t("unit.flagged")}` : undefined} /></div>
-      {stockHealth.length > 0 && <section className="card mb-5 overflow-hidden"><h2 className="border-b border-line px-5 py-3.5 font-extrabold">{t("inv.stockHealth")}</h2><div className="h-[230px] p-3" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={stockHealth} dataKey="value" nameKey="name" innerRadius={52} outerRadius={82} paddingAngle={4} stroke="var(--card)">{stockHealth.map((x) => <Cell key={x.name} fill={x.color} />)}</Pie><Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 12, color: "var(--ink)" }} formatter={(v) => fmt.num(v)} /><Legend formatter={(name) => <span style={{ color: "var(--ink)" }}>{name}</span>} /></PieChart></ResponsiveContainer></div></section>}
+      {stockHealth.length > 0 && <section className="card mb-5 overflow-hidden"><h2 className="border-b border-line px-5 py-3.5 font-extrabold">{t("inv.stockHealth")}</h2><div className="h-[230px] p-3" dir="ltr"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={stockHealth} dataKey="value" nameKey="name" innerRadius={52} outerRadius={82} paddingAngle={4} stroke="var(--card)">{stockHealth.map((x, i) => <Cell key={x.name} fill={chartColor(i)} />)}</Pie><Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 12, color: "var(--ink)" }} formatter={(v) => fmt.num(v)} /><Legend formatter={(name) => <span style={{ color: "var(--ink)" }}>{name}</span>} /></PieChart></ResponsiveContainer></div></section>}
       <div className="card overflow-hidden">
         <div className="no-print flex flex-wrap items-center gap-2 border-b border-line p-3"><Select className="!w-auto" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="">{t("all")}</option><option value="low">{t("stock.low")}</option><option value="out">{t("stock.out")}</option></Select><div className="ms-auto"><ExportMenu name="inventory" cols={[{ label: t("product"), key: "name" }, { label: t("brand"), key: "brand" }, { label: t("category"), key: "category" }, { label: t("stock"), key: "qty" }, { label: t("inv.defective"), key: "defective" }, ...(cost ? [{ label: t("buyPrice"), key: "buy" }, { label: t("inv.value"), key: "value" }] : []), { label: t("sellPrice"), key: "sell" }]} getRows={async () => data.rows} /></div></div>
         <SimpleTable cols={cols} rows={data.rows} rowKey={(r) => r.id} />

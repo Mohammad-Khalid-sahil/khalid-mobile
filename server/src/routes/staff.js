@@ -9,6 +9,7 @@ const period = (p) => (/^\d{4}-\d{2}$/.test(p || "") ? p : new Date().toISOStrin
 
 export const employees = crud(Employee, {
   read: ["employees.manage", "salaries.manage"], write: ["employees.manage"], fields: ["name", "phone", "position", "address", "startDate", "salary", "note", "user", "active"],
+  normalize: (data) => ({ ...data, ...(data.user === "" ? { user: undefined } : {}) }),
   search: ["name", "phone", "position"], filters: ["active"], defaultSort: "name", module: "employees", populate: { path: "user", select: "name username" },
   used: async (d) => !!(await SalaryPayment.exists({ employee: d._id })),
   extra: (r) => {
